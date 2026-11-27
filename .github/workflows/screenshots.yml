@@ -1,0 +1,78 @@
+name: iOS store screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: UI languages (comma separated)
+        default: en,de,es,fr,it,pt,nl,pl,tr,ru,zh,ja,ko
+      device:
+        description: Simulator device type
+        default: iPhone 17 Pro Max
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: macos-26
+    timeout-minutes: 120
+    env:
+      BUNDLE: com.jnik05.coctracker
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Simulator
+        id: sim
+        run: |
+          xcrun simctl list runtimes
+          runtime=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]; print(sorted(r,key=lambda x:[int(p) for p in x['version'].split('.')])[-1]['identifier'])")
+          udid=$(xcrun simctl create shots "${{ inputs.device }}" "$runtime")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      - name: Keep ads, consent form and over-the-air updates away
+        # without Google's consent service the app shows no ads (and so no tracking question); the build's own
+        # bundle is used, never an update from the channel
+        run: |
+          for h in fundingchoicesmessages.google.com googleads.g.doubleclick.net pagead2.googlesyndication.com \
+                   googleads2.g.doubleclick.net securepubads.g.doubleclick.net u.expo.dev; do
+            echo "127.0.0.1 $h" | sudo tee -a /etc/hosts > /dev/null
+          done
+          sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder || true
+
+      - name: App
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          mkdir -p app && curl -sSfL "$APP_URL" -o app.tar.gz && tar -xzf app.tar.gz -C app
+          xcrun simctl install "${{ steps.sim.outputs.udid }}" "$(find app -maxdepth 2 -name '*.app' | head -1)"
+
+      - name: Notifications allowed, clean status bar
+        run: |
+          brew tap wix/brew > /dev/null && brew install applesimutils > /dev/null || true
+          applesimutils --byId "${{ steps.sim.outputs.udid }}" --bundle "$BUNDLE" --setPermissions notifications=YES || true
+          xcrun simctl status_bar "${{ steps.sim.outputs.udid }}" override --time 9:41 --batteryState charged \
+            --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 --dataNetwork wifi
+
+      - name: Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Capture
+        env:
+          SEED_1: ${{ secrets.SEED_1 }}
+          SEED_2: ${{ secrets.SEED_2 }}
+          SEED_3: ${{ secrets.SEED_3 }}
+          MAESTRO_CLI_NO_ANALYTICS: "1"
+        run: python3 capture.py --udid "${{ steps.sim.outputs.udid }}" --bundle "$BUNDLE" --langs "${{ inputs.langs }}" --out shots
+
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
+          retention-days: 3

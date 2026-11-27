@@ -1,0 +1,14 @@
+# System questions that can come up over the app: notifications (pre-granted by the workflow, this is the backup)
+# and Apple's tracking question (the ad consent host is blocked, so it should never come).
+appId: com.jnik05.coctracker
+---
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- runFlow:
+    when:
+      visible: "Ask App Not to Track"
+    commands:
+      - tapOn: "Ask App Not to Track"

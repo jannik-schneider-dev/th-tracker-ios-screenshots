@@ -1,0 +1,88 @@
+# One UI language: every store screen by deep link, a screenshot each (saved in the working directory).
+# Texts to wait for come as regexes from capture.py: T_HOME, T_OVERVIEW, ... ; CLAN is the clan tag without '#'.
+appId: com.jnik05.coctracker
+---
+- runFlow: dismiss.yaml
+
+# start screen (the app is already open on it): wait for the progress card and the player data from the API
+- extendedWaitUntil:
+    visible: "${T_HOME}"
+    timeout: 40000
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow: dismiss.yaml
+- takeScreenshot: home
+
+- openLink: "coctracker:///overview"
+- extendedWaitUntil:
+    visible: "${T_OVERVIEW}"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: overview
+
+# Clan War League season: all three tabs (the set takes one of them)
+- openLink: "coctracker:///cwl/%23${CLAN}"
+- extendedWaitUntil:
+    visible: "${T_CWLGROUP}"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: cwl_group
+- tapOn: "${T_CWLROUNDS}"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: cwl_rounds
+- tapOn: "${T_CWLPLAYERS}"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: cwl_players
+
+- openLink: "coctracker:///pass"
+- extendedWaitUntil:
+    visible: "${T_PASS}"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: pass
+
+# heroes: the two list switches above the heroes are scrolled away (one slow swipe, no fling)
+- openLink: "coctracker:///heroes"
+- extendedWaitUntil:
+    visible: "${T_HEROES}"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: heroes_top
+- swipe:
+    start: "97%, 40%"
+    end: "97%, 33%"
+    duration: 1200
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: heroes
+
+- openLink: "coctracker:///statistics"
+- extendedWaitUntil:
+    visible: "${T_STATISTICS}"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: statistics
+
+- openLink: "coctracker:///clan/%23${CLAN}"
+- extendedWaitUntil:
+    visible: "${CLAN_RE}"
+    timeout: 25000
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: clan
+
+- openLink: "coctracker:///notifications"
+- extendedWaitUntil:
+    visible: "${T_NOTIFICATIONS}"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 4000
+- runFlow: dismiss.yaml
+- takeScreenshot: notifications
