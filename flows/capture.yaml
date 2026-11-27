@@ -2,6 +2,9 @@
 # Texts to wait for come as regexes from capture.py: T_HOME, T_OVERVIEW, ... ; CLAN is the clan tag without '#'.
 appId: com.jnik05.coctracker
 ---
+# the app was started by capture.py with the seeded storage; this only brings it back if it is not in front
+- launchApp:
+    stopApp: false
 - runFlow: dismiss.yaml
 
 # start screen (the app is already open on it): wait for the progress card and the player data from the API

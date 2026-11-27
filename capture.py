@@ -63,6 +63,30 @@ def regex(text: str) -> str:
     return "(?i).*" + re.escape(text).replace("\\ ", " ") + ".*"
 
 
+def crash_report(since: float) -> None:
+    """Prints what ended the app: exception type and the crashed thread's top frames of the newest crash report."""
+    reports = sorted((p for p in (Path.home() / "Library/Logs/DiagnosticReports").glob("*.ips") if p.stat().st_mtime >= since),
+                     key=lambda p: p.stat().st_mtime)
+    if not reports:
+        print("no crash report", flush=True)
+        return
+    text = reports[-1].read_text(errors="replace")
+    print("crash report:", reports[-1].name, flush=True)
+    try:
+        body = json.loads(text.split("\n", 1)[1])
+        print("exception:", body.get("exception"), body.get("termination", {}).get("indicator"), flush=True)
+        thread = next(t for t in body.get("threads", []) if t.get("triggered"))
+        images = body.get("usedImages", [])
+        for f in thread.get("frames", [])[:15]:
+            name = images[f["imageIndex"]].get("name", "?") if f.get("imageIndex", -1) < len(images) else "?"
+            print("  ", name, f.get("symbol", ""), flush=True)
+        for key in ("asi", "lastExceptionBacktrace"):
+            if key in body:
+                print(key, str(body[key])[:1500], flush=True)
+    except Exception as e:  # noqa: BLE001 - only diagnostics
+        print("unreadable report:", e, text[:1500], flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--udid", required=True)
@@ -80,8 +104,14 @@ def main() -> None:
         sh("xcrun", "simctl", "terminate", args.udid, args.bundle, check=False)
         time.sleep(1)
         write_storage(args.udid, args.bundle, seed["storage"], lang)
+        started = time.time()
         sh("xcrun", "simctl", "launch", args.udid, args.bundle)
-        time.sleep(6)
+        time.sleep(12)
+        sh("xcrun", "simctl", "io", args.udid, "screenshot", str(target / "_launch.png"), check=False)
+        alive = args.bundle in sh("xcrun", "simctl", "spawn", args.udid, "launchctl", "list", check=False)
+        print(f"{lang}: app running after start: {alive}", flush=True)
+        if not alive:
+            crash_report(started)
         env = {f"T_{k.upper()}": regex(v) for k, v in texts.items()}
         env.update(CLAN=seed["clan"].lstrip("#"), CLAN_RE=regex(seed["clan"]))
         cmd = ["maestro", "--device", args.udid, "test", str(FLOW), "--format", "noop",

@@ -76,3 +76,4 @@ jobs:
           name: shots
           path: shots
           retention-days: 3
+          include-hidden-files: true
