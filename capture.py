@@ -115,6 +115,9 @@ def main() -> None:
         if not alive:
             crash_report(started)
         env = {f"T_{k.upper()}": regex(v) for k, v in texts.items()}
+        # a button is tapped by its exact text: the loose pattern also matches the window around it (its label holds
+        # every text inside), and a tap on that lands in its middle
+        env["T_POPUPOK"] = "(?i)" + re.escape(texts["popupOk"]).replace("\ ", " ")
         env.update(CLAN=seed["clan"].lstrip("#"), CLAN_RE=regex(seed["clan"]))
         cmd = ["maestro", "--device", args.udid, "test", str(FLOW), "--format", "noop",
                "--debug-output", str(out / "_debug" / lang)]
