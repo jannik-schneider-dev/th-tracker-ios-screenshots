@@ -107,7 +107,8 @@ def main() -> None:
         write_storage(args.udid, args.bundle, seed["storage"], lang)
         started = time.time()
         sh("xcrun", "simctl", "launch", args.udid, args.bundle)
-        time.sleep(12)
+        # data from the API and the event list (whose "Just started" window the flow closes) are in by then
+        time.sleep(20)
         sh("xcrun", "simctl", "io", args.udid, "screenshot", str(target / "_launch.png"), check=False)
         alive = args.bundle in sh("xcrun", "simctl", "spawn", args.udid, "launchctl", "list", check=False)
         print(f"{lang}: app running after start: {alive}", flush=True)
