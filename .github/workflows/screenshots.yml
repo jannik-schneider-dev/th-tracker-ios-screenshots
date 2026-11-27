@@ -62,10 +62,9 @@ jobs:
           mkdir -p app && curl -sSfL "$APP_URL" -o app.tar.gz && tar -xzf app.tar.gz -C app
           xcrun simctl install "${{ steps.sim.outputs.udid }}" "$(find app -maxdepth 2 -name '*.app' | head -1)"
 
-      - name: Notifications allowed, clean status bar
+      # the notification question is answered by the flow (flows/dismiss.yaml)
+      - name: Clean status bar
         run: |
-          brew tap wix/brew > /dev/null && brew install applesimutils > /dev/null || true
-          applesimutils --byId "${{ steps.sim.outputs.udid }}" --bundle "$BUNDLE" --setPermissions notifications=YES || true
           xcrun simctl status_bar "${{ steps.sim.outputs.udid }}" override --time 9:41 --batteryState charged \
             --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 --dataNetwork wifi
 

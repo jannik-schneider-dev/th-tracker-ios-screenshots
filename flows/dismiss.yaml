@@ -1,4 +1,4 @@
-# System questions that can come up over the app: notifications (pre-granted by the workflow, this is the backup)
+# System questions that can come up over the app: notifications (asked at the first start)
 # and Apple's tracking question (the ad consent host is blocked, so it should never come); the app's own
 # "Just started" window of running events (T_POPUPOK: its button).
 appId: com.jnik05.coctracker
@@ -7,16 +7,25 @@ appId: com.jnik05.coctracker
     when:
       visible: "Allow"
     commands:
-      - tapOn: "Allow"
+      # optional: a system alert can vanish under the tap, which Maestro counts as a failed tap
+      - tapOn:
+          text: "Allow"
+          optional: true
 - runFlow:
     when:
       visible: "Ask App Not to Track"
     commands:
-      - tapOn: "Ask App Not to Track"
+      # optional: a system alert can vanish under the tap, which Maestro counts as a failed tap
+      - tapOn:
+          text: "Ask App Not to Track"
+          optional: true
 - runFlow:
     when:
       visible: "${T_POPUPOK}"
     commands:
-      - tapOn: "${T_POPUPOK}"
+      # optional: a system alert can vanish under the tap, which Maestro counts as a failed tap
+      - tapOn:
+          text: "${T_POPUPOK}"
+          optional: true
       - waitForAnimationToEnd:
           timeout: 3000
