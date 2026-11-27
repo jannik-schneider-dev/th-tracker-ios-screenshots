@@ -4,7 +4,7 @@ Takes App Store screenshots of an iOS app in the iOS simulator on a GitHub-hoste
 [Maestro](https://maestro.mobile.dev) driving the app by deep links. Only the capture tool lives here - no app
 code and no data.
 
-- `.github/workflows/screenshots.yml` - boots the simulator (iPhone 17 Pro Max, 1320 x 2868), installs the simulator
+- `.github/workflows/screenshots.yml` - boots the simulator (iPhone 17 Pro, 1206 x 2622 - the size App Store Connect asks for), installs the simulator
   build, starts the run (manually: *Actions → iOS store screenshots → Run workflow*).
 - `capture.py` - per UI language: writes the app's local storage from the seed, starts the app, runs the flow.
 - `flows/` - the Maestro flows (`capture.yaml` takes the screens, `dismiss.yaml` answers system questions).
