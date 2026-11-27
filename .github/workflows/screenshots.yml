@@ -11,7 +11,7 @@ on:
         default: iPhone 17 Pro Max
       ios:
         description: iOS major version the simulator needs (the build's SDK, Info.plist DTPlatformVersion)
-        default: "27"
+        default: "26"
 
 permissions:
   contents: read
