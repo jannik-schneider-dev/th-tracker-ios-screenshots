@@ -74,7 +74,8 @@ def crash_report(since: float) -> None:
     print("crash report:", reports[-1].name, flush=True)
     try:
         body = json.loads(text.split("\n", 1)[1])
-        print("exception:", body.get("exception"), body.get("termination", {}).get("indicator"), flush=True)
+        print("exception:", body.get("exception"), flush=True)
+        print("termination:", json.dumps(body.get("termination", {}))[:3000], flush=True)
         thread = next(t for t in body.get("threads", []) if t.get("triggered"))
         images = body.get("usedImages", [])
         for f in thread.get("frames", [])[:15]:
