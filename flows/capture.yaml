@@ -5,6 +5,11 @@ appId: com.jnik05.coctracker
 # the app was started by capture.py with the seeded storage; this only brings it back if it is not in front
 - launchApp:
     stopApp: false
+# the "Just started" window of running events comes once the event list is loaded: give it time, then close it
+- extendedWaitUntil:
+    visible: "${T_POPUPOK}"
+    timeout: 15000
+  optional: true
 - runFlow: dismiss.yaml
 
 # start screen (the app is already open on it): wait for the progress card and the player data from the API

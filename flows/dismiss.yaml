@@ -1,5 +1,6 @@
 # System questions that can come up over the app: notifications (pre-granted by the workflow, this is the backup)
-# and Apple's tracking question (the ad consent host is blocked, so it should never come).
+# and Apple's tracking question (the ad consent host is blocked, so it should never come); the app's own
+# "Just started" window of running events (T_POPUPOK: its button).
 appId: com.jnik05.coctracker
 ---
 - runFlow:
@@ -12,3 +13,10 @@ appId: com.jnik05.coctracker
       visible: "Ask App Not to Track"
     commands:
       - tapOn: "Ask App Not to Track"
+- runFlow:
+    when:
+      visible: "${T_POPUPOK}"
+    commands:
+      - tapOn: "${T_POPUPOK}"
+      - waitForAnimationToEnd:
+          timeout: 3000
