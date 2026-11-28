@@ -63,8 +63,8 @@ appId: com.jnik05.coctracker
     timeout: 4000
 - takeScreenshot: heroes_top
 - swipe:
-    start: "97%, 40%"
-    end: "97%, 33%"
+    start: "97%, 45%"
+    end: "97%, 30%"
     duration: 1200
 - waitForAnimationToEnd:
     timeout: 4000
