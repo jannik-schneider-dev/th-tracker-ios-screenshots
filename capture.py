@@ -124,13 +124,16 @@ def main() -> None:
         for k, v in env.items():
             cmd += ["-e", f"{k}={v}"]
         print(f"== {lang}", flush=True)
-        run = subprocess.run(cmd, text=True, capture_output=True, cwd=target)  # screenshots land in target
+        run = subprocess.run(cmd, text=True, capture_output=True, cwd=target)
         # the flow's output names screens and steps only - no seed content
         print(run.stdout[-3000:], flush=True)
         if run.returncode:
             print(run.stderr[-2000:], flush=True)
             sh("xcrun", "simctl", "io", args.udid, "screenshot", str(target / "_error.png"), check=False)
             failed.append(lang)
+        # Maestro saves takeScreenshot files in its debug output (<run>/<flow>/takeScreenshot/), not the working dir
+        for shot in (out / "_debug" / lang).rglob("takeScreenshot/*.png"):
+            shutil.copy2(shot, target / shot.name)
         shots = sorted(p.name for p in target.glob("*.png"))
         print(lang, "->", ", ".join(shots), flush=True)
     sh("xcrun", "simctl", "terminate", args.udid, args.bundle, check=False)

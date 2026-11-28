@@ -1,8 +1,15 @@
-# System questions that can come up over the app: notifications (asked at the first start)
-# and Apple's tracking question (the ad consent host is blocked, so it should never come); the app's own
-# "Just started" window of running events (T_POPUPOK: its button).
+# Questions that can come up over the app: iOS asks before a deep link opens the app, the notification question
+# (first start), Apple's tracking question (the ad consent host is blocked, so it should never come) and, as a backup,
+# the app's "Just started" window of running events (the seed marks them as seen; T_POPUPOK: its button).
 appId: com.jnik05.coctracker
 ---
+- runFlow:
+    when:
+      visible: "Open in .*"
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true
 - runFlow:
     when:
       visible: "Allow"

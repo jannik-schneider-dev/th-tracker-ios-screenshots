@@ -18,6 +18,7 @@ appId: com.jnik05.coctracker
 - takeScreenshot: home
 
 - openLink: "coctracker:///overview"
+- runFlow: dismiss.yaml
 - extendedWaitUntil:
     visible: "${T_OVERVIEW}"
     timeout: 20000
@@ -27,6 +28,7 @@ appId: com.jnik05.coctracker
 
 # Clan War League season: all three tabs (the set takes one of them)
 - openLink: "coctracker:///cwl/%23${CLAN}"
+- runFlow: dismiss.yaml
 - extendedWaitUntil:
     visible: "${T_CWLGROUP}"
     timeout: 20000
@@ -43,6 +45,7 @@ appId: com.jnik05.coctracker
 - takeScreenshot: cwl_players
 
 - openLink: "coctracker:///pass"
+- runFlow: dismiss.yaml
 - extendedWaitUntil:
     visible: "${T_PASS}"
     timeout: 20000
@@ -52,6 +55,7 @@ appId: com.jnik05.coctracker
 
 # heroes: the two list switches above the heroes are scrolled away (one slow swipe, no fling)
 - openLink: "coctracker:///heroes"
+- runFlow: dismiss.yaml
 - extendedWaitUntil:
     visible: "${T_HEROES}"
     timeout: 20000
@@ -67,6 +71,7 @@ appId: com.jnik05.coctracker
 - takeScreenshot: heroes
 
 - openLink: "coctracker:///statistics"
+- runFlow: dismiss.yaml
 - extendedWaitUntil:
     visible: "${T_STATISTICS}"
     timeout: 20000
@@ -75,6 +80,7 @@ appId: com.jnik05.coctracker
 - takeScreenshot: statistics
 
 - openLink: "coctracker:///clan/%23${CLAN}"
+- runFlow: dismiss.yaml
 - extendedWaitUntil:
     visible: "${CLAN_RE}"
     timeout: 25000
@@ -83,6 +89,7 @@ appId: com.jnik05.coctracker
 - takeScreenshot: clan
 
 - openLink: "coctracker:///notifications"
+- runFlow: dismiss.yaml
 - extendedWaitUntil:
     visible: "${T_NOTIFICATIONS}"
     timeout: 20000
