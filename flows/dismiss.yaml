@@ -3,6 +3,20 @@
 # the app's "Just started" window of running events (the seed marks them as seen; T_POPUPOK: its button).
 appId: com.jnik05.coctracker
 ---
+# the deep link question can still be sliding in: let it settle, tap, and tap again if a tap during its animation was lost
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible: "Open in .*"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 2000
+      - tapOn:
+          text: "Open"
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
 - runFlow:
     when:
       visible: "Open in .*"
@@ -10,6 +24,8 @@ appId: com.jnik05.coctracker
       - tapOn:
           text: "Open"
           optional: true
+      - waitForAnimationToEnd:
+          timeout: 2000
 - runFlow:
     when:
       visible: "Allow"
